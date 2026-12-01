@@ -14,8 +14,8 @@ import java.util.concurrent.{CompletionException, ExecutionException}
   * one, reads as a sentence about nothing in particular: "an implementation is missing"), are named by class AND
   * message. Every other exception keeps its own message alone, so an ordinary failure's line reads exactly as before.
   *
-  * play-core's `core.util.FailureMessage` is the same rule for task errors; lib-util cannot depend on play-core, so it
-  * holds its own copy.
+  * This is the one copy of the rule: log lines (`CommonLogger`) and the errors play-core records for a failed task both
+  * read it, so the same failure is named the same way in each.
   */
 object FailureMessage {
 

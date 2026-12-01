@@ -27,6 +27,18 @@ class FailureMessageSpec extends AnyWordSpec with Matchers {
       FailureMessage.of(e) mustBe "scala.NotImplementedError: Not implemented: POST /x"
     }
 
+    "name the cause of a Future that failed in a callback" in {
+      implicit val ec: ExecutionContext = ExecutionContext.global
+      val failed = Future(1).map(_ => throw new AssertionError("assumption failed"))
+      val e = intercept[ExecutionException](Await.result(failed, 5.seconds))
+      FailureMessage.of(e) mustBe "java.lang.AssertionError: assumption failed"
+    }
+
+    "name a boxed cause with no message by its class" in {
+      FailureMessage.of(new ExecutionException("Boxed Exception", new InterruptedException())) mustBe
+        "java.lang.InterruptedException"
+    }
+
     "look through nested boxes of every kind" in {
       val cause = new IllegalArgumentException("bad input")
       val boxed =
